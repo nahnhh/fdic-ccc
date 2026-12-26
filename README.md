@@ -16,6 +16,7 @@ Best interpretable model: CAMELS Logistic Regression
 - Giảm estimated failure-related cost từ $107.1B xuống $37.9B theo giả định chi phí cảnh báo của nghiên cứu.
 - HistGradientBoosting không cải thiện đáng kể predictive performance trên test set.
 - Polars xử lý nhanh hơn Pandas 10.4× trên full-panel aggregation.
+
 Other models:
 | Model                       | Test Average Precision | Test ROC-AUC |
 |-----------------------------|------------------------|--------------|
@@ -60,6 +61,7 @@ Thu thập dữ liệu → Làm sạch và kiểm định → Xử lý dữ li�
 4. **Part 4 – Feature Engineering**
    
    Xây dựng 15 biến dự báo dựa trên CAMELS framework:
+
 | Nhóm | Ý nghĩa |
 |---|---|
 | C – Capital | Mức độ an toàn vốn |
@@ -68,6 +70,7 @@ Thu thập dữ liệu → Làm sạch và kiểm định → Xử lý dữ li�
 | E – Earnings | Khả năng sinh lời |
 | L – Liquidity | Khả năng thanh khoản |
 | S – Sensitivity | Nhạy cảm với rủi ro thị trường |
+
    Ngoài ra, tạo các biến thể hiện thay đổi tài chính qua 4 quý.
    
    Quan trọng: Chỉ sử dụng thông tin có sẵn tại thời điểm dự báo để tránh look-ahead bias.
