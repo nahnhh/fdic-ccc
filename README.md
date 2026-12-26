@@ -1,8 +1,85 @@
 # FDIC Bank failure - Early Warning Model
+Đây là một dự án Data science tài chính trọn gói, trong đó điểm quan trọng nhất là chuyển hóa dữ liệu như thế nào để tạo ra một bài toán Logistic Regression.
+Mô hình muốn dự báo xem, với một ngân hàng có một list financial information ở Q1/2020 (v.d. Equity / Assets, Loan / Deposit, ROA, ...) thì có khả năng vỡ nợ trong 4 quý tiếp theo không?
 
-Logistic regression model predicting U.S. bank failures (1984Q1 to 2025Q2) using ...
+Part 1–3: Thu thập dữ liệu từ FDIC BankFind API. Biến dữ liệu thô thành một bộ dữ liệu panel.
 
-Split: the test period comes after the train period, with a gap of at least four quarters, and contains at least 50 failures (failures cluster in 1984–1993 and 2008–2014)
+Part 4: Chuyển dữ liệu tài chính thành các chỉ số phản ánh sức khỏe ngân hàng.
+
+Part 5: Sử dụng Machine Learning để dự báo phá sản và đánh giá hiệu quả cảnh báo theo cả góc độ thống kê lẫn kinh tế.
+
+Part 6: Rút ra kết luận về khả năng ứng dụng Early Warning Model trong giám sát rủi ro ngân hàng.
+
+Mạch chính của bài đi theo quy trình Data Science hoàn chỉnh:
+
+Thu thập dữ liệu → Làm sạch và kiểm định → Xử lý dữ liệu quy mô lớn → Feature Engineering → Xây dựng mô hình → Đánh giá khả năng dự báo
+
+1. Part 1 – Data Acquisition & Storage
+   
+   Thu thập dữ liệu từ FDIC BankFind API:
+   - Financial statements theo quý của các ngân hàng.
+   - Danh sách ngân hàng phá sản (Failures).
+   - Danh sách tổ chức ngân hàng (Institutions).
+   Lưu dữ liệu dưới dạng Parquet thay vì CSV để tiết kiệm dung lượng và tăng tốc độ truy vấn.
+   
+   Kết quả: 1.68 triệu bank-quarter observations, 1984Q1–2026Q2.
+2. Part 2 – Data Quality & Panel Construction
+   
+   Biến dữ liệu thô thành một bộ dữ liệu panel có cấu trúc ngân hàng – thời gian.
+   - Kiểm tra missing values, duplicates và dữ liệu bất thường.
+   - Đối chiếu thông tin ngân hàng phá sản với dữ liệu tài chính.
+   - Tạo biến mục tiêu target / FAIL_4Q.
+   Target = 1: Ngân hàng phá sản trong 4 quý tiếp theo.
+   
+   Target = 0: Ngân hàng không phá sản trong 4 quý tiếp theo.
+   
+   Kết quả: Bank-quarter panel sẵn sàng cho phân tích.
+3. Part 3 – Scalable Data Processing
+   
+   So sánh hiệu suất xử lý dữ liệu giữa:
+   - Pandas
+   - Polars
+   - PySpark
+   Mục đích là chứng minh khả năng xử lý dữ liệu lớn, tối ưu bộ nhớ và khả năng mở rộng.
+   
+   Kết quả: Polars nhanh hơn Pandas khoảng 10.4 lần trong benchmark full-panel.
+4. Part 4 – Feature Engineering
+   
+   Xây dựng 15 biến dự báo dựa trên CAMELS framework:
+   Nhóm	Ý nghĩa
+   C – Capital	Mức độ an toàn vốn
+   A – Asset Quality	Chất lượng tài sản
+   M – Management	Hiệu quả quản lý
+   E – Earnings	Khả năng sinh lời
+   L – Liquidity	Khả năng thanh khoản
+   S – Sensitivity	Nhạy cảm với rủi ro thị trường
+   Ngoài ra, tạo các biến thể hiện thay đổi tài chính qua 4 quý.
+   
+   Quan trọng: Chỉ sử dụng thông tin có sẵn tại thời điểm dự báo để tránh look-ahead bias.
+   
+   Kết quả: Feature matrix gồm 15 features và target.
+5. Part 5 – Model Development & Validation
+   
+   Xây dựng và so sánh 4 mô hình:
+   1. Prior-prevalence baseline.
+   2. NPA Logistic Regression (baseline).
+   3. CAMELS Logistic Regression (15 features).
+   4. HistGradientBoosting (15 features).
+   Đánh giá bằng:
+   - Average Precision (quan trọng nhất vì failure rất hiếm).
+   - ROC-AUC.
+   - Precision và Recall.
+   - Probability calibration.
+   - Bank-level failure recall.
+   - Estimated economic cost.
+   Sử dụng temporal train-test split để đánh giá khả năng dự báo trên dữ liệu tương lai.
+6. Part 6 – Conclusion
+   
+   Tổng kết:
+   - Mô hình nào dự báo tốt nhất?
+   - Những chỉ số tài chính nào cảnh báo nguy cơ phá sản?
+   - Mô hình có giá trị thực tiễn như thế nào đối với cơ quan giám sát ngân hàng?
+   - Những hạn chế và hướng phát triển tiếp theo.
 
 ## Part 1 – Acquisition and storage
 
